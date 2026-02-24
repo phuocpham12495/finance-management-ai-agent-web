@@ -10,7 +10,8 @@
         "add": "Thêm",
         "confirm_delete": "Bạn có chắc chắn muốn xóa giao dịch này không?",
         "delete_transaction": "Xóa giao dịch",
-        "uncategorized": "Chưa phân loại"
+        "uncategorized": "Chưa phân loại",
+        "actions": "Hành động"
     },
     "auth": {
         "welcome": "Chào mừng trở lại",
@@ -54,6 +55,8 @@
         "income_breakdown": "Phân bổ thu nhập",
         "transactions": "Giao dịch",
         "no_transactions": "Không có giao dịch trong khoảng thời gian này",
+        "transaction": "Giao dịch",
+        "date": "Ngày",
         "spent": "Đã dùng",
         "of": "trên",
         "left": "còn lại"

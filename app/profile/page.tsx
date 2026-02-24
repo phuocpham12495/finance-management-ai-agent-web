@@ -16,7 +16,6 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { Button, Card, Input, cn } from '@/components/ui-web';
 import { useRouter } from 'next/navigation';
-import i18nConfig from '@/i18n/i18n';
 
 export default function ProfilePage() {
     const { t, i18n } = useTranslation();
@@ -103,19 +102,19 @@ export default function ProfilePage() {
                     <div className="mt-8 w-full pt-8 border-t border-gray-800">
                         <div className="flex bg-gray-800 p-1 rounded-xl w-full">
                             <button
-                                onClick={() => i18nConfig.changeLanguage('en')}
+                                onClick={() => i18n.changeLanguage('en')}
                                 className={cn(
                                     "flex-1 py-2 text-xs font-bold rounded-lg transition-all",
-                                    i18nConfig.language === 'en' ? "bg-blue-600 text-white shadow-lg" : "text-gray-400"
+                                    i18n.language === 'en' ? "bg-blue-600 text-white shadow-lg" : "text-gray-400"
                                 )}
                             >
                                 ENGLISH
                             </button>
                             <button
-                                onClick={() => i18nConfig.changeLanguage('vi')}
+                                onClick={() => i18n.changeLanguage('vi')}
                                 className={cn(
                                     "flex-1 py-2 text-xs font-bold rounded-lg transition-all",
-                                    i18nConfig.language === 'vi' ? "bg-blue-600 text-white shadow-lg" : "text-gray-400"
+                                    i18n.language === 'vi' ? "bg-blue-600 text-white shadow-lg" : "text-gray-400"
                                 )}
                             >
                                 TIẾNG VIỆT

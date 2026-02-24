@@ -10,7 +10,8 @@
         "add": "Add",
         "confirm_delete": "Are you sure you want to delete this transaction?",
         "delete_transaction": "Delete Transaction",
-        "uncategorized": "Uncategorized"
+        "uncategorized": "Uncategorized",
+        "actions": "Actions"
     },
     "auth": {
         "welcome": "Welcome back",
@@ -54,6 +55,8 @@
         "income_breakdown": "Income Breakdown",
         "transactions": "Transactions",
         "no_transactions": "No transactions in this period",
+        "transaction": "Transaction",
+        "date": "Date",
         "spent": "Spent",
         "of": "of",
         "left": "left"
