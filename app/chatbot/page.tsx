@@ -29,6 +29,7 @@ export default function ChatbotPage() {
     const [aiVoiceEnabled, setAiVoiceEnabled] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const recognitionRef = useRef<any>(null);
 
     useEffect(() => {
         if (scrollRef.current) {
@@ -49,6 +50,40 @@ export default function ChatbotPage() {
         utterance.lang = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
         window.speechSynthesis.speak(utterance);
     };
+
+    useEffect(() => {
+        // Initialize Web Speech API
+        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
+
+            recognition.onresult = (event: any) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        setInput(prev => prev + event.results[i][0].transcript);
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                console.log('Interim transcript:', interimTranscript);
+            };
+
+            recognition.onerror = (event: any) => {
+                console.error('Speech recognition error', event.error);
+                setIsRecording(false);
+            };
+
+            recognition.onend = () => {
+                setIsRecording(false);
+            };
+
+            recognitionRef.current = recognition;
+        }
+    }, [i18n.language]);
 
     const handleSend = async (e?: React.FormEvent) => {
         e?.preventDefault();
@@ -90,31 +125,41 @@ Include emojis. Response language: ${i18n.language === 'vi' ? 'Vietnamese' : 'En
 
     const startRecording = async () => {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const mediaRecorder = new MediaRecorder(stream);
-            mediaRecorderRef.current = mediaRecorder;
-            const chunks: Blob[] = [];
+            if (recognitionRef.current) {
+                recognitionRef.current.lang = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
+                recognitionRef.current.start();
+                setIsRecording(true);
+            } else {
+                // Fallback or alert if speech recognition is not supported
+                console.error("Speech recognition not supported");
 
-            mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
-            mediaRecorder.onstop = async () => {
-                const blob = new Blob(chunks, { type: 'audio/webm' });
-                // In a real app, you'd send this to Gemini for transcription
-                // For now, let's just simulate or use Web Speech API for transcription if preferred
-                console.log("Recording stopped, blob created");
-            };
+                // Keep existing media recorder logic as fallback or for higher quality if needed later
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const mediaRecorder = new MediaRecorder(stream);
+                mediaRecorderRef.current = mediaRecorder;
+                const chunks: Blob[] = [];
 
-            mediaRecorder.start();
-            setIsRecording(true);
+                mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    console.log("Recording stopped");
+                };
+
+                mediaRecorder.start();
+                setIsRecording(true);
+            }
         } catch (err) {
-            console.error("Mic access denied", err);
+            console.error("Mic access denied or error", err);
         }
     };
 
     const stopRecording = () => {
-        if (mediaRecorderRef.current) {
-            mediaRecorderRef.current.stop();
-            setIsRecording(false);
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
         }
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+            mediaRecorderRef.current.stop();
+        }
+        setIsRecording(false);
     };
 
     return (
